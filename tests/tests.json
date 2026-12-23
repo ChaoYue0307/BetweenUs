@@ -58,15 +58,18 @@
       "Different devices",
       "Ten agreement questions",
       "Pair code",
-      "Comparison"
+      "Comparison",
+      "Per-person boundaries in shared plans"
     ],
     "steps": [
-      "Open the home page, click 双人对照 and choose 在不同设备上.",
+      "Open the home page, click 约定对照 and choose 双人 · 在不同设备上.",
       "On questions 1 through 9 select the first answer in the answer list and click 下一题 each time.",
       "On question 10 select the first answer and click 生成对照码. Check that 我的对照码 is BU-P1-0000000000.",
-      "Enter BU-P1-1111111111 in 对方的对照码 and click 对照回答."
+      "Enter BU-P1-1111111111 in 对方的对照码 and click 对照回答.",
+      "Verify 理解不同 10. Use 清空并退出 and 确认清空. Go to 约定对照 and 多人 · 梳理一项约定.",
+      "Choose 已同意 for the first two, 不同意或已撤回 for the third. Click 查看梳理."
     ],
-    "expected": "我们各自记得什么？ shows 理解不同 10 and zero in the other three categories. The expanded 被理解 section compares 先复述自己的理解 with 请对方举个例子."
+    "expected": "我们各自记得什么？ shows 理解不同 10 and zero in the other three categories. The expanded 被理解 section compares 先复述自己的理解 with 请对方举个例子. After that, the shared review shows 有人不同意，先停下来 with no vote or export."
   },
   {
     "name": "Validate consent, sort a sample and clear it",

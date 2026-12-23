@@ -138,3 +138,16 @@ test('个人自查区分线索有限和不作判断，不将未作答解释为�
   assert.equal(summarize(3), '线索有限');
   for (const x of [4, 5, 6, null, undefined, '', '0']) assert.equal(summarize(x), '不作判断');
 });
+
+test('多人约定不计票，撤回优先，未回应或缺项不视为同意', () => {
+  const {scopeReview} = registry.Between;
+  assert.equal(scopeReview(['yes','yes','yes']), 'yes');
+  assert.equal(scopeReview(['yes','yes','conditional']), 'conditional');
+  assert.equal(scopeReview(['yes','yes','unknown']), 'unknown');
+  assert.equal(scopeReview(['yes','conditional','unknown']), 'unknown');
+  assert.equal(scopeReview(['yes','no','yes','yes']), 'no');
+  assert.equal(scopeReview(['no','conditional','unknown']), 'no');
+  for(const values of [null,[],['yes'],['yes',,'yes'],['yes',true],['yes','false']]) {
+    assert.equal(scopeReview(values), 'unknown');
+  }
+});

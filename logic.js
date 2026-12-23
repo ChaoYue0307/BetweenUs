@@ -48,5 +48,12 @@
         || !enums.pattern.includes(f.pattern)) return 'unknown';
     return f.pattern;
   }
-  window.Between = {encodeCase, decodeCase, encodePair, decodePair, comparison, summarize, strength};
+  // A single refusal stands independently of the number of positive entries.
+  function scopeReview(values) {
+    if (!Array.isArray(values) || values.length < 2) return 'unknown';
+    if (values.includes('no')) return 'no';
+    if (Array.from(values).some(x => !['yes','conditional'].includes(x))) return 'unknown';
+    return values.includes('conditional') ? 'conditional' : 'yes';
+  }
+  window.Between = {scopeReview, encodeCase, decodeCase, encodePair, decodePair, comparison, summarize, strength};
 })();

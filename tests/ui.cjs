@@ -291,6 +291,35 @@ async function publicView(ui) {
   await home();
 }
 
+async function multiPerson(ui) {
+  const {loc,click,pick,assertText,home} = ui;
+  await click('pair');
+  await click('groupStart');
+  assert.equal(await loc('#members fieldset').count(),3);
+  await click('moreMember');
+  await pick('member0','yes');
+  await pick('member1','yes');
+  await pick('member2','conditional');
+  await click('groupResult');
+  await assertText('main h1',/不清楚/);
+  await click('groupForm');
+  await pick('member3','no');
+  await click('groupResult');
+  await assertText('main h1',/先停下来/);
+  assert.equal(await loc('[data-act="save"]').count(),0);
+  await home();
+  await click('public');
+  await loc('#memo').fill(mock);
+  await click('pubNext');
+  await loc('#exposure').check();
+  await click('pubNext');
+  await click('pubNext');
+  await assertText('.report h1',/先保护/);
+  assert.ok(!(await loc('main').textContent()).includes(mock));
+  assert.equal(await loc('[data-act="save"]').count(),0);
+  await home();
+}
+
 async function simulatedAI(ui) {
   const {p, loc, click, assertText, home} = ui;
   await p.evaluate(() => {
@@ -332,6 +361,7 @@ async function simulatedAI(ui) {
       ['三种视角、观察码、线索有限、安全限制', () => review(desktop, mobile)],
       ['手机对话梳理、同意与清空', () => notes(mobile)],
       ['公众信任、更正与授权边界', () => publicView(mobile)],
+      ['多人约定与身份隐私', () => multiPerson(mobile)],
       ['仅模拟 AI 接口、核对发送字段和失败重试', () => simulatedAI(desktop)]
     ]) {
       await run();

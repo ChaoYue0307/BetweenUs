@@ -29,6 +29,7 @@
     focus:
       '<circle cx="10.5" cy="10" r="7.5"/><path d="m16 15.5 5.5 6M7.5 10l2.1 2.2 4.1-4.3"/>',
     one: '<circle cx="12" cy="6" r="4"/><path d="M4 22v-1a8 8 0 0 1 16 0v1"/>',
+    circle: '<circle cx="12" cy="5" r="3"/><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M3 12a9 9 0 0 1 4-6m10 0a9 9 0 0 1 4 6M9 20a9 9 0 0 0 6 0"/>',
     pair: '<circle cx="6.5" cy="7" r="3.5"/><circle cx="17.5" cy="7" r="3.5"/><path d="M1 20v-1a5.5 5.5 0 0 1 11 0v1m0-1a5.5 5.5 0 0 1 11 0v1"/>',
     text: '<rect x="3" y="2" width="18" height="20" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
     shield:
@@ -50,9 +51,9 @@
     `<section class="part"><h3>${title}</h3><p>${text}</p></section>`;
   const tools = [
     ['case', 'focus', '核对一件事', '自己经历、旁人转述，线索少也能开始'],
-    ['public', 'public', '公开展示与信任', '从朋友圈秀恩爱，到借两人的名义背书'],
+    ['public', 'public', '公开展示与信任', '从分享幸福片段，到用亲密关系背书'],
     ['solo', 'one', '单人回顾', '从 10 个日常片段，看见自己的需要'],
-    ['pair', 'pair', '双人对照', '分别作答，看看哪些约定还没说清'],
+    ['pair', 'pair', '约定对照', '双人分别回忆，或梳理多人的意愿'],
     ['notes', 'text', '对话梳理', '从一段对话中，找出值得确认的原话'],
   ];
   const menu = (id, icon, label, sub) =>
@@ -92,7 +93,7 @@
         ) +
         parts(
           '自愿分享',
-          '对照码和观察码直接包含选项，未加密。知道代码的人可读取选择。只分享给双方同意的对象。不要贴出别人的隐私。剪贴板和下载文件需自行清理。'
+          '对照码和观察码直接包含选项，未加密。知道代码的人可读取选择。只分享给相关人都认可的对象。不要贴出别人的隐私。剪贴板和下载文件需自行清理。'
         ) +
         parts(
           '安全优先',
@@ -105,6 +106,10 @@
       '方法与依据',
       '<p>亲密感、约定和行为是三件可以分别讨论的事。「之间」帮助你梳理经历，不能鉴定一个人是否爱你、说谎或患有心理疾病。</p>' +
         parts(
+          '由你定义这段关系',
+          '不必说明性别、性取向或关系类型。是否排他、有性接触、同住、结婚、生育或对外公开，都不决定关系的真诚程度。留意每个人是否能自由表达、拒绝和改变决定。'
+        ) +
+        parts(
           '核对一件事',
           '先看视角和来源，再看约定、兑现、例外和回应。转述会保留来源限制。未知不计作反证。威胁或强迫会优先显示安全提示。AI 只补充其他解释，不参与定性。'
         ) +
@@ -113,8 +118,8 @@
           '分别看公开说法、当事人授权和第三方依赖。掌声多少不会改变事实结论。核对只在本页进行，备注不参与判断。'
         ) +
         parts(
-          '单人和双人',
-          '单人按自己感受到的频率整理 10 个维度。双人比较双方记得的约定，只有两人都选了具体做法才判断同异。没谈过、跳过和不适用各自保留。没有总分或诊断阈值。'
+          '单人回顾和约定对照',
+          '单人按自己感受到的频率整理 10 个维度。双人比较双方记得的约定，只有两人都选了具体做法才判断同异。没谈过、跳过和不适用各自保留。多人梳理针对一件事，拒绝和未确认都不能被多数意见覆盖。没有总分或诊断阈值。'
         ) +
         parts(
           '对话线索',
@@ -188,7 +193,7 @@
         <p>从真实经历出发，分清感受、约定和行动。</p></div>
         <div class="menu">${tools.map(t => menu(...t)).join('')}</div>
       </div>
-      <img class="arch" src="./public/resources/lake.webp" alt="两人坐在湖边，望向夕阳下的远山" width="1122" height="1402">
+      <img class="arch" src="./public/resources/lake.webp" alt="夕阳映在湖面上，几圈水纹在远山前交叠" width="1122" height="1402">
     </section>`
     );
   }
@@ -263,7 +268,7 @@
       '你从哪里知道这件事？',
       {
         seen: '我亲历或亲眼看到',
-        both: '双方都确认过',
+        both: '相关的人都确认过',
         told: '听别人说的',
         none: '来源不清楚',
       },
@@ -315,7 +320,7 @@
           '我只有少量线索',
           '没有完整记录，先看哪些判断可以暂缓'
         ) +
-        menu('public','public','我看到了公开秀恩爱','区分选择性展示、双方授权和公众信任') +
+        menu('public','public','我看到了公开秀恩爱','区分选择性展示、个人授权和公众信任') +
         row(
           btn('importCase', '我收到了观察码 ' + ico('arrow'), 'link'),
           btn('safety', '我担心安全', 'link')
@@ -340,7 +345,7 @@
         ? '只使用获准分享的资料。转述保留为转述，无法替当事人下结论。'
         : s.role === 'limited'
           ? '不必补齐每一个答案。缺少信息时，我们会列出还不知道的部分。'
-          : '选一件真实发生的事。不确定的地方可以保留原样。';
+          : '选一件真实发生的事。以相关的人自愿商量过的约定为准。';
     page(
       'form',
       bar(roles[s.role], 'case', '更换视角') +
@@ -462,7 +467,7 @@
   function newPlan() {
     popup(
       '记录一次后续',
-      '<p>只写双方自愿商量的行动。下载后可在下次核对时参考，应用不替你保存或发送。</p>' +
+      '<p>只写相关的人自愿商量的行动。下载后可在下次核对时参考，应用不替你保存或发送。</p>' +
         field('promise', '想尝试的事', '例如，周末分别说说对下个月的安排') +
         field('when', '何时回顾', '例如，两周后') +
         field('seen', '实际发生了什么（可以稍后再写）', '也可以保留未知') +
@@ -493,25 +498,26 @@
     s = {};
     page(
       'duo',
-      bar('双人对照') +
+      bar('约定对照') +
         intro(
-          '分别想一遍，再一起看',
-          '两个人回忆同样的 10 个约定。答案不同，可以从一个具体例子开始聊。'
+          '想一起确认哪件事？',
+          '双人模式逐题对照两份回忆。如果一项约定涉及更多人，可以单独梳理每个人的意愿。'
         ) +
         menu(
           'pass',
           'pair',
-          '在同一台设备上',
+          '双人 · 在同一台设备上',
           '第一位完成后交给第二位，最后一起查看'
         ) +
         menu(
           'apart',
           'text',
-          '在不同设备上',
+          '双人 · 在不同设备上',
           '双方各自作答，再自愿交换对照码'
         ) +
+        menu('groupStart','circle','多人 · 梳理一项约定','逐一确认意愿，保留条件、未知和拒绝') +
         blurb(
-          '请先确认两个人都愿意作答和查看结果。同机作答仅隐藏第一人的界面。对照码可还原选择，未加密，也不能验证身份。'
+          '双人模式请先确认两个人都愿意作答和查看结果。同机作答仅隐藏第一人的界面。对照码可还原选择，未加密，也不能验证身份。'
         )
     );
   }
@@ -534,7 +540,7 @@
       : '单人回顾';
     const hint = pair
       ? '选择你记得双方明确同意过的做法。不确定时可以选「没谈过」或「跳过」。'
-      : q.hint;
+      : (i===0 ? '先选一位你想回顾的对象，不用说明关系类型。' : '') + q.hint;
     const label =
       i !== 9
         ? '下一题'
@@ -600,7 +606,7 @@
       bar('双人对照', 'backQuiz', '检查回答') +
         intro(
           '交换两份对照码',
-          '让对方也打开「双人对照 → 在不同设备上」，独立完成回答后再互相发送代码。'
+          '让对方也打开「约定对照 → 双人 · 在不同设备上」，独立完成回答后再互相发送代码。'
         ) +
         '<h3>我的对照码</h3>' +
         copyCode(core.encodePair(s.a), '复制对照码') +
@@ -669,7 +675,7 @@
         '<article class="report">' +
         intro(
           '我们各自记得什么？',
-          '相同的选项只代表此刻的理解一致。选项不同，也可能是说法、时间或情境不同。'
+          '这次只对照两位作答者的理解，不能代替其他人的意愿。不同的答案也可能来自时间或情境差异。'
         ) +
         counts(status, cats) +
         (cats.indexOf(status[first]) === 3
@@ -698,7 +704,9 @@
             : '') +
           (s.a[i] === 4
             ? ''
-            : parts('另一种解释', q.counter) + parts('可以试试', q.action)) +
+            : s.a[i] === 3
+              ? parts('暂时保留未知', '有些事还没约定过，也可能近期没有碰到。等自然发生时再看，无需安排试探。')
+              : parts('另一种解释', q.counter) + parts('可以试试', q.action)) +
           (s.demo
             ? ''
             : btn('revisit', '修改这一题', 'link', `data-id="${i}"`)),
@@ -711,7 +719,7 @@
         '<article class="report">' +
         intro(
           title,
-          '这是你对最近一个月的回忆。每一项都可以展开查看，频率不代表爱的多少。'
+          '这是你对最近一个月的回忆。每一项都可以展开查看。频率受距离、精力和相处方式影响，不能衡量爱的多少。'
         ) +
         counts(status, cats) +
         (s.a[first] >= 3
@@ -732,7 +740,7 @@
       a: [0, 1, 2, 0, 4, 3, 1, 0, 0, 3],
       memos: [],
     };
-    s.memos[2] = '约好月底一起看房。两次改期后，还没定下一次时间。';
+    s.memos[2] = '约好月底一起视频。两次改期后，还没定下一次时间。';
     reportSolo();
   }
   function notes() {
@@ -820,13 +828,15 @@
     const line = step===0 ? `<label class="field">一句公开说法（可选）
       <textarea id="memo" rows="2" maxlength="320" autocomplete="off" spellcheck="false" placeholder="只给自己看。请隐去人名和账号，不要粘贴私聊。">${esc(s.memo)}</textarea></label>` : '';
     const protect = step===2 ? `<label class="tick safe"><input id="danger" type="checkbox" ${s.danger?'checked':''}>我担心被威胁、强迫或报复</label>`:'';
+    const exposure=step===1 ? `<label class="tick"><input id="exposure" type="checkbox" ${s.exposure?'checked':''}>这次分享可能暴露尚未公开的身份或关系</label>
+      <p class="note">同意拍照、同意发给朋友和同意公开身份，需要分别确认。</p>` : '';
     page('publicForm',bar('公开展示与信任 · '+(step+1)+' / 3',step?'pubPrev':'home',step?'上一步':'首页')+
-      intro(title,sub)+fields+line+protect+
+      intro(title,sub)+fields+line+exposure+protect+
       row(action('pubNext',step===2?'查看核对结果':'下一步'),
         step===0?btn('pubExample','试试虚构示例','link'):'')+
       (step===0?disclosure('秀恩爱，什么时候值得核对？',
         parts('晒幸福','朋友只发纪念日的照片，不必同时公开争吵。没有公开的部分仍是未知。')+
-        parts('替双方表态','“我觉得我们很幸福”和“我们都同意以伴侣名义推荐这项服务”，需要的依据不同。')+
+        parts('代表他人表态','“我觉得我们很幸福”和“我们都同意以伴侣名义推荐这项服务”，需要的依据不同。')+
         parts('借信任作担保','名声是实在的回报。点赞数不能用来证明真假。有人因此替人作保、站队或付款时，需要弄清他们依赖了哪句话。')):''));
   }
   function publicReport() {
@@ -839,21 +849,88 @@
       const selected=Object.keys(pub.fields).filter(k=>k!=='scope'||needScope())
         .map(k=>pub.fields[k][1][s[k]]).join(' · ');
       body=intro(r.heading,selected)+
-        (s.memo?`<p class="quote usertext">${esc(s.memo)}</p>`:'')+
+        (s.exposure ? blurb('已隐藏笔记和下载。不要公开或暗示未获准披露的姓名、关系、性取向或其他身份信息。') : '')+
+        (s.memo&&!s.exposure?`<p class="quote usertext">${esc(s.memo)}</p>`:'')+
         parts('公开说法有多少依据',r.evidence)+
         parts('谁的信任受到影响',r.impact)+
-        parts('当事人是否同意',r.consent)+
+        parts('每个人是否同意',r.consent)+
         parts('可以怎么做',r.action)+
         `<blockquote>${r.ask}</blockquote>`+
         blurb('本次只依据你的选择整理，未独立查证。请勿把这份报告当作指控、曝光或评判他人关系的证据。');
     }
     page('publicResult',bar('公开展示与信任','pubEdit','修改选项')+
       '<article class="report">'+body+'</article>'+
-      row(btn('pubAgain','核对另一条','outline'),s.danger?'':exportBtn(),btn('clear','清空并退出','link')));
+      row(btn('pubAgain','核对另一条','outline'),(s.danger||s.exposure)?'':exportBtn(),btn('clear','清空并退出','link')));
+  }
+
+
+  const matters = {
+    privacy: ['公开范围', '合照只发在约好的群里，不标注姓名或关系。'],
+    connection: ['异地与联系', '没空通话时，可以用留言或自己方便的方式回应。'],
+    care: ['照护分工', '临时需要照顾时，先问谁方便，其他人可以明确说这次做不到。'],
+    home: ['居住与家庭', '我们各自保留住处，需要过夜时提前确认。'],
+    intimacy: ['身体亲密', '每一次身体接触都先确认意愿，任何人随时可以停下。'],
+    scope: ['交往边界', '如果想改变和其他人约会的约定，先和受影响的人重新商量。'],
+    other: ['其他约定', '选一件具体的事，想想分享范围、时间和各自愿意承担的部分。']
+  };
+  const positions = [
+    ['unknown','未确认'], ['yes','已同意'], ['conditional','有条件'], ['no','不同意或已撤回']
+  ];
+  function memberLine(i, val) {
+    return `<fieldset class="member"><legend>第 ${i + 1} 位</legend>
+      <div class="chips">${pick(val,positions,'member'+i)}</div></fieldset>`;
+  }
+  function groupStart() {
+    s = {matter:'privacy',members:['unknown','unknown','unknown']};
+    groupForm();
+  }
+  function groupForm() {
+    page('group',bar('多人约定','pair','约定对照') +
+      intro('这件事，谁同意了什么？','选一件具体的事，给每位相关的人留一行。不用填姓名或关系类型。只记录本人明确表达的意愿，没说过就保留「未确认」。') +
+      `<fieldset><legend>想核对哪件事？</legend>
+      <div class="chips">${pick(s.matter,Object.entries(matters).map(([k,m])=>[k,m[0]]),'matter')}</div>
+      <p id="matterExample" class="quote">例子 · ${matters[s.matter][1]}</p></fieldset>` +
+      blurb('请以你想到的实际约定为准。更换主题会重置各人的选择。所有内容仅在本页，其他人看屏幕时也能看到。') +
+      '<div id="members">'+s.members.map((v,i)=>memberLine(i,v)).join('')+'</div>' +
+      row(btn('moreMember','＋ 添加一位','link'),btn('lessMember','移除最后一位','link',s.members.length<=2?'disabled':''))+
+      row(action('groupResult','查看梳理'),btn('clear','清空并退出','outline')));
+  }
+  function groupResult() {
+    const result = core.scopeReview(s.members);
+    const advice = {
+      no:['有人不同意，先停下来','把涉及这位当事人的部分停下，尊重拒绝或撤回。其他人同意也无法替代这份意愿。'],
+      unknown:['还有人的意愿不清楚','沉默、缺席和由他人代答都不能算同意。可以把这部分留空，不必催促回答。'],
+      conditional:['约定还有条件','分别核对每个人同意的用途、对象、时限和例外。只有在条件得到满足且意愿仍然有效时，才考虑下一步。'],
+      yes:['目前记录的意愿一致','这里只整理你记录的意愿。再确认大家说的是同一件事、同一范围，且没有遗漏其他受影响的人。任何人都可以改变主意。']
+    };
+    const [title,body] = advice[result];
+    const extra = [];
+    if (s.members.includes('unknown') && result==='no') extra.push('还有人的意愿未确认。');
+    if (s.members.includes('conditional') && result!=='conditional') extra.push('也有人提出了条件，需要单独尊重。');
+    page('groupReport',bar(matters[s.matter][0],'groupForm','修改选择')+
+      intro(title,body+extra.join(''))+
+      parts('留意范围','同意私下交流、同意见面和同意公开身份是三件独立的事。不要把其中一项推到另一项。')+
+      '<blockquote>这份约定里，哪些只涉及我自己，哪些还需要其他人亲自决定？</blockquote>'+
+      blurb('这份梳理没有投票结果，也不能作为同意凭证。没有生成可分享的代码或报告文件。')+
+      row(btn('groupStart','换一件事','outline'),btn('clear','清空并退出','solid')));
   }
 
 
   const actions = {
+    groupStart, groupForm, groupResult,
+    moreMember: () => {
+      const i=s.members.push('unknown')-1;
+      $('#members').insertAdjacentHTML('beforeend',memberLine(i,'unknown'));
+      $('[data-act="lessMember"]').disabled=false;
+      $('#members fieldset:last-child button').focus();
+    },
+    lessMember: () => {
+      if(s.members.length<=2) return;
+      if(s.members.at(-1)!=='unknown' && !confirm('移除最后一位及这一行的记录？')) return;
+      s.members.pop();
+      $('#members').lastElementChild.remove();
+      $('[data-act="lessMember"]').disabled=s.members.length<=2;
+    },
     public:publicStart, pubAgain:publicStart, pubEdit:()=>publicPage(0),
     pubNext:()=>s.step===2?publicReport():publicPage(s.step+1),
     pubPrev:()=>publicPage(s.step-1),
@@ -885,7 +962,16 @@
     limited: () => caseStart('limited'),
     pick: b => {
       const k = b.dataset.key;
-      s[k] = b.dataset.val;
+      if (k==='matter' && s.matter!==b.dataset.val) {
+        if (s.members.some(x=>x!=='unknown') && !confirm('更换主题会重置各人的选择。继续吗？')) return;
+        s.matter=b.dataset.val;
+        s.members.fill('unknown');
+        groupForm();
+        $('.chip[data-key="matter"][aria-pressed="true"]').focus();
+        return;
+      }
+      if(k.startsWith('member')) s.members[Number(k.slice(6))]=b.dataset.val;
+      else s[k] = b.dataset.val;
       b.closest('fieldset')
         .querySelectorAll('button')
         .forEach(c => c.setAttribute('aria-pressed', String(b === c)));
@@ -932,7 +1018,7 @@
           roles[s.role] +
           '视角思考，现有线索为' +
           contextLabel[core.strength(s)] +
-          '。给出两种可能解释和各自缺少的证据，再提出一句中立的自问。不猜测动机，不诊断，不安排试探或对质。'
+          '。不要预设性别、人数、排他性、性接触、婚育、同住或公开身份。给出两种可能解释和各自缺少的证据，再提出一句中立的自问。不猜测动机，不诊断，不安排试探或对质。'
       ),
     solo: () => quizStart('solo'),
     pair: pairIntro,
@@ -1002,6 +1088,7 @@
     if (e.target.id === 'memo') s.memo = e.target.value;
     if (e.target.id === 'diary') s.memos[s.step] = e.target.value;
     if (e.target.id === 'source') changeNotes();
+    if (e.target.id === 'exposure') s.exposure=e.target.checked;
     if (e.target.id === 'danger') s.danger = e.target.checked;
   });
   window.addEventListener('pageshow', e => {

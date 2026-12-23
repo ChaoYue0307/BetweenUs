@@ -140,3 +140,15 @@ test('仅有声誉收益时也能提出同范围更正，但不推及整段关�
   assert.match(v.action, /同一批人/);
   assert.equal(read({basis:'admitted',claimType:'impression'}).status, 'selective');
 });
+
+test('公开身份风险独立于授权与事实，任何视角均不得要求公开身份', () => {
+  for (const who of ['author','pictured','audience']) {
+    for(const permission of ['yes','no','unsure']) {
+      const r = read({who,permission,exposure:true});
+      assert.equal(r.status,'conflict');
+      assert.match(r.heading,/先保护未公开/);
+      assert.doesNotMatch(r.action,/向原受众|原渠道补充|向同一批人/);
+      assert.match(r.action,/身份|隐私/);
+    }
+  }
+});

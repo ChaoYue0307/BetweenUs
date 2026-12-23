@@ -55,3 +55,27 @@ test('只取输入顺序中最先匹配的 30 条', () => {
   const result = api.extractNotes(lines.join('\n'));
   assert.deepEqual(Array.from(result, note => note.quote), lines.slice(0, 30));
 });
+
+test('称呼与人数不改变行动的识别，提问不会代替各自同意', () => {
+  for (const subject of ['TA', 'ta', 'Ta', '伴侣', '彼此', '我们', '大家', '各自', '多方', '各方']) {
+    assert.deepEqual(kinds(subject + '整理了下周的计划。'), ['行动记录'], subject);
+  }
+  assert.deepEqual(kinds('我们说好下周聚餐。大家同意明天公开合照吗？'), ['具体约定', '待确认']);
+  assert.deepEqual(kinds('data 整理了。'), []);
+});
+
+test('公开范围、撤回授权、居住与婚育选择是当事人的界限', () => {
+  for (const phrase of [
+    '我不想公开关系。', 'TA 暂时不出柜。', '我不想在朋友圈公开合照。', '我撤回这张照片的授权。',
+    '这张合照的授权我已收回。', '我想保持独立住所。', '我们决定各自保留独立的住处。',
+    '我希望分开住。', '我不打算生孩子。', '伴侣决定不婚不育。', '我们选择丁克。'
+  ]) {
+    assert.deepEqual(kinds(phrase), ['边界'], phrase);
+    const note = api.extractNotes(phrase)[0];
+    assert.equal(note.quote, phrase);
+    assert.doesNotMatch(note.ask + note.why, /威胁|欺骗|有问题|虚假|不正常|双方/);
+  }
+  for (const phrase of ['TA 是不是不想公开关系？', '如果我撤回合照授权呢？', '我们要保持独立住所吗？']) {
+    assert.deepEqual(kinds(phrase), ['待确认'], phrase);
+  }
+});

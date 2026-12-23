@@ -1001,3 +1001,12 @@ dialog .part p {
   .menu { margin-top: 3.5cqw }
   #mast { padding-block: 11px }
 }
+
+.round.circle { background: #e0ebe6; color: #355c51 }
+.member { padding: 0 0 18px; border-bottom: 1px solid var(--line); margin: 18px 0 }
+.member legend { font-size: 16px }
+#members + .row { margin-top: 4px }
+@media (max-width: 500px) {
+  .member .chips { display: grid; grid-template-columns: 1fr 1fr }
+  .member .chip { border-radius: 12px; padding: 8px 4px }
+}
