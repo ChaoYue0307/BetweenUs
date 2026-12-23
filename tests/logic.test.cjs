@@ -151,3 +151,32 @@ test('多人约定不计票，撤回优先，未回应或缺项不视为同意',
     assert.equal(scopeReview(values), 'unknown');
   }
 });
+
+test('收到的每种观察都保留来源，不冒充接收人亲历，也不二次生成观察码', () => {
+  let n = 0;
+  for (const {id:topic} of registry.CASES)
+    for (const source of ['both', 'seen', 'told', 'none'])
+      for (const pattern of ['kept', 'once', 'repeat', 'mixed', 'unknown'])
+        for (const reply of ['fixed', 'explained', 'avoid', 'unknown']) {
+          const code = encodeCase({role:'other', topic, source, pattern, reply});
+          const received = {...decodeCase(code), imported:true};
+          const result = registry.reviewCase(received);
+          assert.match(result.limit, /外界观察者.*未经验证/);
+          assert.doesNotMatch(Object.values(result).join(''), /据你填写|你描述了|你提到|你作为第三方|你亲身经历/);
+          assert.match(result.ask, /自己的经历/);
+          assert.equal(encodeCase(received), '');
+          n++;
+        }
+  assert.equal(n, 480);
+});
+
+test('线索有限时保留当事人和外界观察者两种可能', () => {
+  for (const source of ['both', 'seen', 'told', 'none']) {
+    const input = {...observer, role:'limited', source};
+    const result = registry.reviewCase(input);
+    assert.equal(strength(input), 'unknown');
+    assert.match(result.finding, /不足以确认|无法判断/);
+    const guide = registry.reviewCase({...input, danger:true});
+    assert.match(guide.next, /自己的安全.*担心别人/);
+  }
+});

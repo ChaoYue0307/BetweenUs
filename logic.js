@@ -9,7 +9,7 @@
   };
   // 互传码只记录选项，格式校验不证明发送人身份或内容真实性。
   function encodeCase(f) {
-    if (!f || f.danger || f.role !== 'other') return '';
+    if (!f || f.danger || f.imported || f.role !== 'other') return '';
     const v = Object.keys(enums).map(k => enums[k].indexOf(f[k]));
     return v.includes(-1) ? '' : 'BU-O1-' + v.join('');
   }

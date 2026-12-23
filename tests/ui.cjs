@@ -75,16 +75,41 @@ async function download({p, click, assertText}) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-async function solo(ui) {
-  const {p, loc, act, click, assertText, home, answer, quiz, counts} = ui;
+async function entryPoints({p, loc, act, assertText}) {
   await assertText('.heading h1',/亲密关系打假/);
   await assertText('.scope',/不能测谎/);
-  assert.equal(await loc('.menurow b').count(), 5);
-  assert.ok((await loc('.menurow b').allTextContents()).every(t => t.endsWith('？')));
+  const routes = {
+    participant: '我是亲密关系的当事人',
+    other: '我是外界观察者',
+    public: '我想核实秀恩爱的说法',
+    pair: '我们想一起核对约定',
+    limited: '我只有少量线索'
+  };
+  assert.equal(await loc('#main .menurow').count(), Object.keys(routes).length);
+  for (const [id, label] of Object.entries(routes)) {
+    const route = act(id, '#main');
+    assert.ok(await route.isVisible());
+    assert.equal(await route.locator('b').textContent(), label);
+    assert.ok((await route.locator('small').textContent()).trim());
+  }
+  for (const [id, label] of Object.entries({
+    importCase: '我收到了观察码', pairInvite: '我收到了对照码', safety: '我担心安全'
+  })) {
+    const shortcut = act(id, '#main');
+    assert.ok(await shortcut.isVisible());
+    assert.ok((await shortcut.textContent()).includes(label));
+  }
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+}
+
+async function solo(ui) {
+  const {p, loc, act, click, assertText, home, answer, quiz, counts} = ui;
   await click('walkthrough');
   await assertText('dialog', /哪些还不能判断/);
   await click('startCheck','dialog');
-  await assertText('main h1', /角度/);
+  await assertText('main h1', /你想核对什么？/);
+  await assertText('main', /当事人/);
+  assert.equal(await loc('#memo').inputValue(), '');
   await home();
   await click('method');
   assert.equal(await loc('dialog .paper').count(), 4);
@@ -126,6 +151,10 @@ async function solo(ui) {
   await click('close', 'dialog');
   assert.ok(await loc('#myplan').isVisible());
   await home();
+  await click('participant');
+  for (const id of ['own', 'solo', 'notes', 'pair', 'public'])
+    assert.ok(await act(id, '#main').isVisible());
+  assert.ok((await loc('.menurow b').allTextContents()).every(t => t.endsWith('？')));
   await click('solo');
   assert.equal(await loc('#diary').inputValue(), '');
   await quiz(Array(10).fill(3));
@@ -152,8 +181,16 @@ async function sameDevice(ui) {
 
 async function remote(a, b) {
   async function enter(ui, vals) {
-    await ui.click('pair');
-    await ui.click('apart');
+    if (ui === b) {
+      await ui.click('pairInvite');
+      await ui.assertText('dialog', /对照码/);
+      await ui.click('apart', 'dialog');
+      assert.ok(!(await ui.loc('dialog').isVisible()));
+      assert.equal(await ui.loc('#paircode').count(), 0);
+    } else {
+      await ui.click('pair');
+      await ui.click('apart');
+    }
     await ui.quiz(vals);
     await ui.click('backQuiz');
     await ui.click('next');
@@ -186,8 +223,9 @@ async function remote(a, b) {
 
 async function review(ui, mobile) {
   const {p, loc, act, click, assertText, home, pick} = ui;
-  await click('case');
+  await click('participant');
   await click('own');
+  await assertText('main', /当事人/);
   await pick('topic','boundary');
   await pick('source','seen');
   await pick('pattern','once');
@@ -203,8 +241,8 @@ async function review(ui, mobile) {
   await click('editCase');
   assert.equal(await loc('#memo').inputValue(), mock);
   await home();
-  await click('case');
   await click('limited');
+  await assertText('main', /线索有限/);
   await click('review');
   await assertText('.report', /来源还不清楚/);
   await click('editCase');
@@ -214,27 +252,34 @@ async function review(ui, mobile) {
   await assertText('.report', /转述/);
   await assertText('.quiet', /证据不足/);
   await home();
-  await click('case');
   await click('other');
+  await assertText('main', /外界观察者/);
   await pick('source','both');
   await pick('pattern','mixed');
   await loc('#memo').fill(mock);
   await click('review');
+  await assertText('.report', /外界观察者/);
   await loc('details summary').click();
   await click('copy');
   const code = await p.evaluate(() => window.testClipboard);
   assert.match(code, /^BU-O1-1\d{4}$/);
-  await mobile.click('case');
-  await mobile.click('importCase');
-  await mobile.loc('#obs').fill('BU-O1-90000');
-  await mobile.click('readObs');
-  await mobile.assertText('dialog .error', /格式/);
-  await mobile.loc('#obs').fill(code);
-  await mobile.click('readObs');
-  await mobile.assertText('.report', /未经验证/);
-  assert.ok(!(await mobile.loc('#main').textContent()).includes(mock));
-  assert.equal(await mobile.loc('code').count(), 0);
-  await mobile.home();
+  for (const observation of [code, 'BU-O1-13110']) {
+    await mobile.click('importCase');
+    if (observation === code) {
+      await mobile.loc('#obs').fill('BU-O1-90000');
+      await mobile.click('readObs');
+      await mobile.assertText('dialog .error', /格式/);
+    }
+    await mobile.loc('#obs').fill(observation);
+    await mobile.click('readObs');
+    const received = await mobile.loc('.report').textContent();
+    assert.match(received, /观察者/);
+    assert.match(received, /未经验证/);
+    assert.doesNotMatch(received, /我亲历|我亲眼看到|据你填写|你描述了亲眼|你提到边界|你作为第三方/);
+    assert.ok(!(await mobile.loc('#main').textContent()).includes(mock));
+    assert.equal(await mobile.loc('code, .ai, [data-act="copy"], [data-act="editCase"]').count(), 0);
+    await mobile.home();
+  }
   await click('editCase');
   await loc('#danger').check();
   await click('review');
@@ -242,7 +287,6 @@ async function review(ui, mobile) {
   assert.ok(!(await loc('.report').textContent()).includes(mock));
   assert.equal(await loc('code, .ai, [data-act="save"], [data-act="newPlan"]').count(), 0);
   await home();
-  await click('case');
   await click('safety');
   await assertText('.report h1', /安全/);
   assert.equal(await act('save').count(), 0);
@@ -251,6 +295,7 @@ async function review(ui, mobile) {
 
 async function notes(ui) {
   const {loc, click, assertText, home} = ui;
+  await click('participant');
   await click('notes');
   await click('sort');
   await assertText('.error', /输入/);
@@ -281,6 +326,9 @@ async function notes(ui) {
 async function publicView(ui) {
   const {loc,click,pick,assertText,home}=ui;
   await click('public');
+  assert.equal(await loc('#p-who [aria-pressed=true]').count(), 0);
+  if (await loc('[data-act="pubNext"]').isEnabled()) await click('pubNext');
+  assert.ok(await loc('#p-who').isVisible());
   await click('pubExample');
   await click('pubNext');
   await click('pubNext');
@@ -297,6 +345,23 @@ async function publicView(ui) {
   await click('pubNext');
   await assertText('.report h1',/需要更正/);
   assert.equal(await loc('#aiText').count(),0);
+  await home();
+  await click('participant');
+  await click('public');
+  await pick('who','pictured');
+  await click('pubNext');
+  await pick('permission','no');
+  await click('pubNext');
+  await click('pubNext');
+  await assertText('.report', /停止使用你的形象/);
+  await click('pubAgain');
+  assert.equal(await loc('#p-who [aria-pressed=true]').getAttribute('data-val'), 'pictured');
+  await pick('who','author');
+  await click('pubNext');
+  await pick('permission','no');
+  await click('pubNext');
+  await click('pubNext');
+  await assertText('.report', /暂停相关展示/);
   await home();
 }
 
@@ -318,6 +383,7 @@ async function multiPerson(ui) {
   assert.equal(await loc('[data-act="save"]').count(),0);
   await home();
   await click('public');
+  await pick('who','audience');
   await loc('#memo').fill(mock);
   await click('pubNext');
   await loc('#exposure').check();
@@ -339,7 +405,7 @@ async function simulatedAI(ui) {
       return '<em data-probe>模拟回复</em>';
     };
   });
-  await click('case');
+  await click('participant');
   await click('own');
   await loc('#memo').fill(mock);
   await click('review');
@@ -364,6 +430,7 @@ async function simulatedAI(ui) {
   try {
     const desktop = await create(), mobile = await create(true);
     for (const [label, run] of [
+      ['桌面与手机首页按身份和场景分流', () => Promise.all([entryPoints(desktop), entryPoints(mobile)])],
       ['单人、修改、后续、下载、清空', () => solo(desktop)],
       ['同机两人交接', () => sameDevice(desktop)],
       ['手机与桌面交换对照码', () => remote(desktop, mobile)],

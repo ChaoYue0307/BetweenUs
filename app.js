@@ -49,12 +49,20 @@
     btn(id, label + ico('arrow'), 'solid', att);
   const parts = (title, text) =>
     `<section class="part"><h3>${title}</h3><p>${text}</p></section>`;
+  const roles = { own: '亲密关系当事人', other: '外界观察者', limited: '线索有限' };
+  const entries = [
+    ['participant', 'one', '我是亲密关系的当事人', '核对承诺、回顾相处，或梳理聊天原话'],
+    ['other', 'text', '我是外界观察者', '亲友或知情人，分清亲眼所见和转述'],
+    ['public', 'public', '我想核实秀恩爱的说法', '观众、发布者或被展示者，核对内容与授权'],
+    ['pair', 'circle', '我们想一起核对约定', '两人对照回答，或梳理多人的意愿'],
+    ['limited', 'focus', '我只有少量线索', '当事人或观察者，先看还缺哪些信息'],
+  ];
   const tools = [
-    ['case', 'focus', '答应的事，兑现了吗？', '核对一件事，亲历或转述都能开始'],
-    ['public', 'public', '晒出的恩爱可信吗？', '看公开说法有何依据、谁同意展示'],
+    ['own', 'focus', '答应的事，兑现了吗？', '核对一件事，看看约定、行动和后续回应'],
     ['solo', 'one', '我的需要有回应吗？', '单人回顾，用 10 个问题看日常相处'],
-    ['pair', 'pair', '我们说好的是同一件事吗？', '约定对照，比较两份回答或梳理多人意愿'],
     ['notes', 'text', '这句话算承诺吗？', '对话梳理，从原话区分愿望、约定和行动'],
+    ['pair', 'pair', '我们说好的是同一件事吗？', '约定对照，比较两份回答或梳理多人意愿'],
+    ['public', 'public', '晒出的恩爱可信吗？', '核对公开说法、每个人的授权和对公众的影响'],
   ];
   const menu = (id, icon, label, sub) =>
     btn(
@@ -97,7 +105,7 @@
         ) +
         parts(
           '安全优先',
-          '可以跳过任何问题。如果有人强迫你出示回答，请优先考虑安全。遇到即时危险时联系当地紧急服务。'
+          '可以随时退出，也可以保留不确定。如果有人强迫你出示回答，请优先考虑安全。遇到即时危险时联系当地紧急服务。'
         ) +
         btn('clear', '清空并退出', 'outline')
     );
@@ -111,18 +119,18 @@
         ) +
         parts(
           '核对一件事',
-          '先看视角和来源，再看约定、兑现、例外和回应。转述会保留来源限制。未知不计作反证。威胁或强迫会优先显示安全提示。AI 只补充其他解释，不参与定性。'
+          '当事人核对自己经历的事。外界观察者只整理获准使用的线索，征得同意后可私下分享观察码。收码人可以保留不同看法。线索有限时，先列出还不知道的部分。转述不等于已核实，信息缺失也不算反证。涉及威胁或强迫时优先考虑安全。可选 AI 只补充其他解释。'
         ) +
         parts(
           '公开展示与信任',
-          '分别看公开说法、当事人授权和第三方依赖。掌声多少不会改变事实结论。核对只在本页进行，备注不参与判断。'
+          '朋友或公众、发布的人和被展示的人都能核对同一句公开说法。事实依据、每个人的授权和公众信任分开看。掌声多少不会改变事实结论。核对只在本页进行，备注不参与判断。'
         ) +
         parts(
           '单人回顾和约定对照',
           '单人按自己感受到的频率整理 10 个维度。双人比较双方记得的约定，只有两人都选了具体做法才判断同异。没谈过、跳过和不适用各自保留。多人梳理针对一件事，拒绝和未确认都不能被多数意见覆盖。没有总分或诊断阈值。'
         ) +
         parts(
-          '对话线索',
+          '对话梳理',
           '本地关键词与句式规则整理中文。会识别时间、行动、愿望、否定和疑问等线索，可能误解反话或漏掉上下文，以当事人的说明为准。'
         ) +
         '<h3>延伸阅读</h3><p>下列研究启发了设计。这里的题目与规则为原创，未经过量表信效度验证。</p>' +
@@ -149,6 +157,7 @@
       `<nav>${btn('method', ico('book') + '方法与依据')}${btn('privacy', ico('lock') + '隐私')}</nav>`;
   };
   function page(key, content, wide = false) {
+    if (modal.open) modal.close();
     current = key;
     $('#site').className = key === 'home' ? 'home' : 'inside';
     main.innerHTML =
@@ -194,7 +203,15 @@
         <p class="scope">根据你的线索找出矛盾，不能测谎。</p>
         ${btn('walkthrough','看示例 · 说好见面却总爽约'+ico('out'),'demoLink')}
         </div>
-        <div class="menu">${tools.map(t => menu(...t)).join('')}</div>
+        <div class="menu" role="group" aria-labelledby="entryTitle">
+          <h2 id="entryTitle" class="entryTitle">选择你的身份或情况</h2>
+          ${entries.map(t => menu(...t)).join('')}
+          <div class="shortcuts">
+            ${btn('importCase','我收到了观察码')}
+            ${btn('pairInvite','我收到了对照码')}
+            ${btn('safety',ico('shield')+'我担心安全')}
+          </div>
+        </div>
       </div>
       <img class="arch" src="./public/resources/lake.webp" alt="夕阳映在湖面上，几圈水纹在远山前交叠" width="1122" height="1402">
     </section>`
@@ -210,17 +227,23 @@
       parts('下一步可以问', '“每周六见面对你来说还现实吗？如果临时有事，我们能不能当天就约好下一次？”') +
       row(action('startCheck','核对我的经历'),btn('close','返回首页','outline')));
   }
-  const confirmClear = () => {
-    if (current === 'home' || s.demo) return home();
+  const confirmClear = (target = 'reset') => {
+    if (current === 'home' || s.demo) return actions[target]();
+    const label = {participant:'返回当事人选项', pair:'返回约定对照', audience:'改为核对公开秀恩爱'}[target] || '回到首页';
     popup(
-      '清空本页并回到首页？',
+      '清空本页并' + label + '？',
       '<p>已填答案、输入内容和本页报告将被清除。自行保存的副本不受影响。</p>' +
         row(
           btn('close', '继续留在这里', 'outline'),
-          btn('reset', '确认清空', 'solid')
+          btn(target, '确认清空', 'solid')
         )
     );
   };
+  function returnTo(target) {
+    if (s.changed || s.memo || s.danger || s.exposure || s.plan || s.a?.length || s.memos?.some(Boolean) || $('#source')?.value)
+      return confirmClear(target);
+    actions[target]();
+  }
   async function copy(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -275,7 +298,6 @@
         )
       )
       .join('');
-  const roles = { own: '当事人', other: '旁观者', limited: '线索很少' };
   const fieldsets = {
     source: [
       '你从哪里知道这件事？',
@@ -309,36 +331,35 @@
   function rolePage() {
     s = {};
     page(
-      'role',
-      bar('核对一件事') +
+      'participant',
+      bar(roles.own, 'reset') +
         intro(
-          '你从哪个角度看？',
-          '选一个最接近的情况。可以保留不确定，也可以中途退出。'
+          '你想从哪里开始？',
+          '自己回顾时，只需要你的经历。想一起核对约定时，请先确认每个人都愿意参与。'
         ) +
-        menu(
-          'own',
-          'one',
-          '我是当事人',
-          '把我的感受、对方的说法和发生的事分开'
-        ) +
-        menu(
-          'other',
-          'pair',
-          '我是旁观者',
-          '只整理获准使用的线索，可把观察交给当事人'
-        ) +
-        menu(
-          'limited',
-          'focus',
-          '我只有少量线索',
-          '没有完整记录，先看哪些判断可以暂缓'
-        ) +
-        menu('public','public','我看到了公开秀恩爱','区分选择性展示、个人授权和公众信任') +
+        tools.map(t => menu(...t)).join('') +
         row(
-          btn('importCase', '我收到了观察码 ' + ico('arrow'), 'link'),
+          btn('importCase', '我收到了观察码', 'link'),
+          btn('pairInvite', '我收到了对照码', 'link'),
           btn('safety', '我担心安全', 'link')
         )
     );
+  }
+  function safetyGuide() {
+    s = {};
+    page('safety', bar('安全与支持','reset') +
+      '<article class="report">' +
+      intro('先考虑安全，暂停核对', '出现威胁、强迫或报复时，不需要先证明对方的动机。有即时危险时，联系当地紧急服务。') +
+      parts('如果你担心自己的安全', '先考虑能否安全离开或联系可信任的人。不要为了核实而对质或冒险取证。') +
+      parts('如果你担心别人的安全', '尊重当事人的选择，先听对方需要什么帮助。不要自行对质、追踪或公开材料。') +
+      blurb('浏览器、剪贴板和下载文件可能留下痕迹。清空本页无法清除这些记录。') +
+      '</article>' + row(btn('reset','返回首页','outline')));
+  }
+  function pairInvite() {
+    popup('我收到了对照码',
+      '<p>对照码以 BU-P1- 开头。请先独立回答 10 个问题，完成后再输入对方的码，一起看哪些约定理解相同、哪些还需确认。</p>' +
+      blurb('对照码可还原全部选择，未加密，无法验证身份。请只在两人都同意的情况下使用。收到 BU-O1- 开头的码，请选「我收到了观察码」。') +
+      row(action('apart','开始独立作答'),btn('importCase','我收到了观察码','link')));
   }
   function caseStart(role) {
     s = {
@@ -355,24 +376,27 @@
   function caseForm() {
     const descr =
       s.role === 'other'
-        ? '只使用获准分享的资料。转述保留为转述，无法替当事人下结论。'
+        ? '只整理获准使用的线索，区分亲眼所见与转述。经同意后，你可以把观察码私下交给当事人。'
         : s.role === 'limited'
-          ? '不必补齐每一个答案。缺少信息时，我们会列出还不知道的部分。'
+          ? '无论你是当事人还是外界观察者，都可以只选知道的部分。结果会列出还缺的线索，不确定的地方保留默认选项即可。'
           : '选一件真实发生的事。以相关的人自愿商量过的约定为准。';
+    const outside = s.role === 'other';
+    const titles = {own: '你想核对什么？', other: '你观察到了什么？', limited: '目前有哪些线索？'};
     page(
       'form',
-      bar(roles[s.role], 'case', '更换视角') +
-        intro('你想核对什么？', descr) +
+      (s.role === 'own' ? bar(roles.own, 'backParticipant', '当事人选项') : bar(roles[s.role], 'case', '更换视角')) +
+        intro(titles[s.role], descr) +
+        (outside ? btn('toAudience','只看到公开秀恩爱？核对公开说法' + ico('arrow'),'inlineAction') : '') +
         `<fieldset><legend>选择一个主题</legend><div class="chips">${pick(
           s.topic,
           topics.map(i => [i.id, i.label]),
           'topic'
         )}</div>
-        <p id="claim" class="quote">例子 · ${topics.find(t => t.id === s.topic).claim}</p></fieldset>` +
+        <p id="claim" class="quote">${exampleClaim()}</p></fieldset>` +
         Object.entries(fieldsets)
           .map(
             ([k, [label, dict]]) =>
-              `<fieldset><legend>${label}</legend><div class="chips">${pick(s[k], Object.entries(dict), k)}</div></fieldset>`
+              `<fieldset><legend>${label}</legend><div class="chips">${pick(s[k], Object.entries(outside && k === 'source' ? {...dict, seen:'我亲眼看到的'} : dict), k)}</div></fieldset>`
           )
           .join('') +
         `<label class="field">留给自己的一句记录（可选）<textarea id="memo" rows="2" maxlength="500" placeholder="当时的原话、行动或仍然不确定的事。请隐去身份信息。" autocomplete="off" spellcheck="false">${esc(s.memo)}</textarea></label>
@@ -382,6 +406,19 @@
           btn('caseDemo', '试试虚构示例', 'link')
         )
     );
+  }
+  function exampleClaim() {
+    const claim = topics.find(t => t.id === s.topic).claim;
+    return (s.role === 'other' ? '当事人的说法示例' : '说法示例') + ' · “' + claim + '”';
+  }
+  function missingEvidence() {
+    const unknown = [];
+    if (s.source === 'none') unknown.push('这条信息最初来自哪里？');
+    if (s.source === 'told') unknown.push('转述保留了原话里的时间和条件吗？');
+    if (s.pattern === 'unknown') unknown.push('说好的行动是什么，后来实际发生了什么？');
+    if (s.reply === 'unknown') unknown.push('之后有没有解释、改约或补救？');
+    if (!unknown.length) unknown.push('已有的片段覆盖同一段时间、同一项约定吗？');
+    return parts('还缺哪些线索', unknown.join(' ') + ' 只看已有且获准使用的资料，可以先保留未知。');
   }
   const contextLabel = {
     unknown: '证据不足',
@@ -395,18 +432,21 @@
       r = window.reviewCase(s),
       observer = s.role === 'other';
     const ref = core.encodeCase(s);
-    const title = s.imported
-      ? '收到的旁观者记录'
-      : roles[s.role] + ' · ' + t.label;
+    const title = (s.imported ? '外界观察者提供 · 未经验证' : roles[s.role]) + ' · ' + t.label;
+    const fromObserver = {seen:'观察者称亲眼看到', both:'观察者称相关的人都确认过', told:'来自他人转述', none:'来源不清楚'};
     const basis = Object.entries(fieldsets)
-      .map(([k, [, opts]]) => opts[s[k]])
+      .map(([k, [, opts]]) => {
+        if (k === 'source' && s.imported) return fromObserver[s.source];
+        if (k === 'source' && observer && s.source === 'seen') return '我亲眼看到的';
+        return opts[s[k]];
+      })
       .join(' / ');
     const labels = [
       roles[s.role],
       t.label,
       contextLabel[core.strength(s)],
     ].join('、');
-    const aiBlock = s.danger
+    const aiBlock = s.danger || s.imported
       ? ''
       : `<section class="ai omit"><h3>${ico('spark')} 换个角度想</h3>
       <p>${window.askCloud ? '点击后仅将以下三项发给云端 AI，不含原文和笔记。' : '可复制一段只含类别的提示词，自行交给 AI。'}建议可能有误。</p>
@@ -417,21 +457,22 @@
         ? ''
         : disclosure(
             '给当事人一份观察记录',
-            '<p>经同意后再分享。请对方在「核对一件事」选择「我收到了观察码」。码里只含主题和选项，能被还原，不含文字笔记，不能验证发送者身份。</p>' +
+            '<p>经同意后再私下分享。请对方在首页点「我收到了观察码」。码里只含主题和选项，未加密，能被还原，不含文字笔记，不能验证发送者身份。</p>' +
               copyCode(ref, '复制观察码')
           );
     page(
       'caseResult',
       bar(
-        title,
+        s.imported ? '收到的观察记录' : '核对结果',
         s.imported ? 'case' : 'editCase',
-        s.imported ? '选择视角' : '修改选项'
+        s.imported ? '返回首页' : '修改选项'
       ) +
         `<article class="report">
-      ${s.imported ? blurb('此记录只是他人提供的一种视角，来源和身份未经验证。主题为「' + t.label + '」。') : ''}
+      <p class="reportSource">${title}</p>
       ${intro(r.heading, s.danger ? '不需要证明发生过什么，才有资格获得帮助。' : basis)}
       ${s.memo && !s.danger ? `<p class="quote usertext">${esc(s.memo)}</p>` : ''}
       ${parts('目前能说什么', r.finding)}${parts('还无法确认什么', r.limit)}
+      ${s.role === 'limited' && !s.danger ? missingEvidence() : ''}
       ${parts(s.danger ? '优先做什么' : '下一步', r.next)}
       <blockquote>${r.ask}</blockquote>${aiBlock}</article>${more}` +
         row(
@@ -444,17 +485,17 @@
   function openImport() {
     popup(
       '读取观察码',
-      '<p>请只使用对方自愿分享的代码。观察码包含选项，不含原话，任何人都能生成。</p>' +
+      '<p>请只使用外界观察者自愿分享的代码。观察码包含选项，不含原话。来源和身份未经验证。</p>' +
         field('obs', '观察码', 'BU-O1-…') +
         '<p class="error" role="alert"></p>' +
-        row(action('readObs', '查看这份观察'))
+        row(action('readObs', '查看这份观察'),btn('pairInvite','我收到了对照码','link'))
     );
   }
   function readObs() {
     const data = core.decodeCase($('#obs').value);
     if (!data) {
       $('#dialog .error').textContent =
-        '代码格式不对，请核对 BU-O1- 后的 5 位数字。';
+        /^BU-P1-/i.test($('#obs').value.trim()) ? '这是对照码，请点下方「我收到了对照码」，先独立作答。' : '代码格式不对，请核对 BU-O1- 后的 5 位数字。';
       return;
     }
     s = { ...data, imported: true };
@@ -478,10 +519,16 @@
     }
   }
   function newPlan() {
+    const outside = s.role === 'other' && !s.imported;
+    const partial = s.role === 'limited' || s.imported;
+    const guidance = outside ? '只记录自己愿意做的支持，不替当事人作决定，也不必追问。'
+      : partial ? '只记录自己能确认的事。不必补齐所有空白，也可以选择暂不回应。'
+      : '只写相关的人自愿商量的行动。';
+    const example = outside ? '例如，先听朋友需要什么帮助' : partial ? '例如，分开记录原话和我的理解' : '例如，周末分别说说对下个月的安排';
     popup(
       '记录一次后续',
-      '<p>只写相关的人自愿商量的行动。下载后可在下次核对时参考，应用不替你保存或发送。</p>' +
-        field('promise', '想尝试的事', '例如，周末分别说说对下个月的安排') +
+      '<p>' + guidance + '下载后可在下次核对时参考，应用不替你保存或发送。</p>' +
+        field('promise', '想尝试的事', example) +
         field('when', '何时回顾', '例如，两周后') +
         field('seen', '实际发生了什么（可以稍后再写）', '也可以保留未知') +
         row(action('addPlan', '加入报告'))
@@ -508,12 +555,12 @@
   const chooseFrom = q =>
     q.choices.concat(['没谈过', '还不确定或另有约定', '不适用', '跳过']);
   function pairIntro() {
-    s = {};
+    s = {fromParticipant:current === 'participant' || !!s.fromParticipant};
     page(
       'duo',
-      bar('约定对照') +
+      (s.fromParticipant ? bar('约定对照', 'participant', '当事人选项') : bar('约定对照', 'reset')) +
         intro(
-          '想一起确认哪件事？',
+          '你们想怎么核对约定？',
           '双人模式逐题对照两份回忆。如果一项约定涉及更多人，可以单独梳理每个人的意愿。'
         ) +
         menu(
@@ -535,7 +582,7 @@
     );
   }
   function quizStart(mode) {
-    s = { mode, step: 0, a: [], b: [], memos: [], second: false };
+    s = { mode, step: 0, a: [], b: [], memos: [], second: false, fromParticipant:current === 'participant' || !!s.fromParticipant };
     quiz();
   }
   function quiz() {
@@ -566,7 +613,7 @@
               : '完成并交接';
     page(
       'quiz',
-      bar(who) +
+      (i || s.second ? bar(who) : pair ? bar(who,'backPair','约定对照') : bar(who,'backParticipant','当事人选项')) +
         `<div class="meter"><span>${q.label}</span><b>${i + 1} / 10</b></div>
       <div class="strips" aria-hidden="true">${Q.map((_, j) => `<i class="${j <= i ? 'fill' : ''}"></i>`).join('')}</div>
       <h1 class="question">${pair ? q.pair : q.title}</h1>
@@ -619,7 +666,7 @@
       bar('双人对照', 'backQuiz', '检查回答') +
         intro(
           '交换两份对照码',
-          '让对方也打开「约定对照 → 双人 · 在不同设备上」，独立完成回答后再互相发送代码。'
+          '请对方在首页点「我收到了对照码」，独立回答 10 个问题后再输入你的码。你也可以在下方输入对方的码。'
         ) +
         '<h3>我的对照码</h3>' +
         copyCode(core.encodePair(s.a), '复制对照码') +
@@ -634,7 +681,9 @@
   function receive() {
     const data = core.decodePair($('#paircode').value);
     if (!data) {
-      $('.error').textContent = '对照码需要 BU-P1- 和 10 位选项数字，请核对。';
+      $('.error').textContent = /^BU-O1-/i.test($('#paircode').value.trim())
+        ? '这是观察码，不能用于双人对照。请先保管好自己的对照码，再到首页点「我收到了观察码」。'
+        : '对照码需要 BU-P1- 和 10 位选项数字，请核对。';
       return;
     }
     if (s.b.join() !== data.join()) delete s.plan;
@@ -760,9 +809,9 @@
     s = {};
     page(
       'notes',
-      bar('对话梳理') +
+      bar('对话梳理','backParticipant','当事人选项') +
         intro(
-          '这句话，意味着什么？',
+          '这句话算承诺吗？',
           '粘贴几句中文对话或自己的事件记录。逐行保留原话，按关键词标出愿望、约定、行动、感受和边界。'
         ) +
         '<label class="field"><span class="topline">对话片段 <span id="length">0 / 10000</span></span><textarea id="source" maxlength="10000" rows="7" placeholder="例如，周末我们说好一起订票。请删去人名、地址和联系方式。" autocomplete="off" spellcheck="false"></textarea></label>' +
@@ -816,13 +865,13 @@
 
   // Public review is local. Financial or social stakes change the advice, never the factual standard.
   const pub = window.PublicReview;
-  function publicStart() {
-    s = {who:'audience',claimType:'unsure',stake:'unsure',permission:'unsure',
+  function publicStart(who = '', fromParticipant = current === 'participant') {
+    s = {who,fromParticipant,claimType:'unsure',stake:'unsure',permission:'unsure',
       basis:'none',scope:'unsure',memo:'',danger:false};
     publicPage(0);
   }
   const publicSections = [
-    ['这条动态说了什么？','分享幸福可能赢得羡慕和信任。先分清对方说了什么，以及我们从画面里推断了什么。',['who','claimType']],
+    ['这条秀恩爱的动态说了什么？','先选你在这次展示中的身份。分清公开说过的话和观众自己的推断。',['who','claimType']],
     ['谁借出了自己的信任？','有时只是点个赞，有时朋友会替人作保，甚至有人因此花钱。选影响最大的一项。',['stake','permission']],
     ['哪些信息能互相印证？','只用已经公开或经同意取得的信息。真实的过去和改变了的现在，可以同时成立。',['basis','scope']]
   ];
@@ -840,12 +889,13 @@
     }).join('');
     const line = step===0 ? `<label class="field">一句公开说法（可选）
       <textarea id="memo" rows="2" maxlength="320" autocomplete="off" spellcheck="false" placeholder="只给自己看。请隐去人名和账号，不要粘贴私聊。">${esc(s.memo)}</textarea></label>` : '';
-    const protect = step===2 ? `<label class="tick safe"><input id="danger" type="checkbox" ${s.danger?'checked':''}>我担心被威胁、强迫或报复</label>`:'';
+    const protect = step===2 ? `<label class="tick safe"><input id="danger" type="checkbox" ${s.danger?'checked':''}>我担心自己或他人被威胁、强迫或报复</label>`:'';
     const exposure=step===1 ? `<label class="tick"><input id="exposure" type="checkbox" ${s.exposure?'checked':''}>这次分享可能暴露尚未公开的身份或关系</label>
       <p class="note">同意拍照、同意发给朋友和同意公开身份，需要分别确认。</p>` : '';
-    page('publicForm',bar('公开展示与信任 · '+(step+1)+' / 3',step?'pubPrev':'home',step?'上一步':'首页')+
+    const progress = (s.who ? pub.fields.who[1][s.who] : '公开展示与信任')+' · '+(step+1)+' / 3';
+    page('publicForm',bar(progress,step?'pubPrev':s.fromParticipant?'backParticipant':'home',step?'上一步':s.fromParticipant?'当事人选项':'首页')+
       intro(title,sub)+fields+line+exposure+protect+
-      row(action('pubNext',step===2?'查看核对结果':'下一步'),
+      row(action('pubNext',step===2?'查看核对结果':'下一步',s.who?'':'disabled'),
         step===0?btn('pubExample','试试虚构示例','link'):'')+
       (step===0?disclosure('秀恩爱，什么时候值得核对？',
         parts('晒幸福','朋友只发纪念日的照片，不必同时公开争吵。没有公开的部分仍是未知。')+
@@ -856,7 +906,7 @@
     const r=pub.assess(s);
     let body;
     if (s.danger) {
-      const safety=window.reviewCase({role:s.who==='audience'?'other':'own',danger:true});
+      const safety=window.reviewCase({role:'limited',danger:true});
       body=intro(safety.heading,safety.finding)+parts('优先做什么',safety.next)+blurb('暂时不必联系发布人或公开回应。本页已隐藏私密记录与下载选项。');
     } else {
       const selected=Object.keys(pub.fields).filter(k=>k!=='scope'||needScope())
@@ -872,7 +922,7 @@
         blurb('本次只依据你的选择整理，未独立查证。请勿把这份报告当作指控、曝光或评判他人关系的证据。');
     }
     page('publicResult',bar('公开展示与信任','pubEdit','修改选项')+
-      '<article class="report">'+body+'</article>'+
+      '<article class="report">'+(s.danger?'':'<p class="reportSource">公开展示与信任</p>')+body+'</article>'+
       row(btn('pubAgain','核对另一条','outline'),(s.danger||s.exposure)?'':exportBtn(),btn('clear','清空并退出','link')));
   }
 
@@ -894,11 +944,11 @@
       <div class="chips">${pick(val,positions,'member'+i)}</div></fieldset>`;
   }
   function groupStart() {
-    s = {matter:'privacy',members:['unknown','unknown','unknown']};
+    s = {matter:'privacy',members:['unknown','unknown','unknown'],fromParticipant:s.fromParticipant};
     groupForm();
   }
   function groupForm() {
-    page('group',bar('多人约定','pair','约定对照') +
+    page('group',bar('多人约定','backPair','约定对照') +
       intro('这件事，谁同意了什么？','选一件具体的事，给每位相关的人留一行。不用填姓名或关系类型。只记录本人明确表达的意愿，没说过就保留「未确认」。') +
       `<fieldset><legend>想核对哪件事？</legend>
       <div class="chips">${pick(s.matter,Object.entries(matters).map(([k,m])=>[k,m[0]]),'matter')}</div>
@@ -931,7 +981,11 @@
 
   const actions = {
     walkthrough,
-    startCheck: () => { modal.close(); rolePage(); },
+    startCheck: () => caseStart('own'),
+    participant: rolePage,
+    backParticipant: () => returnTo('participant'),
+    backPair: () => returnTo('pair'),
+    pairInvite,
     groupStart, groupForm, groupResult,
     moreMember: () => {
       const i=s.members.push('unknown')-1;
@@ -946,18 +1000,22 @@
       $('#members').lastElementChild.remove();
       $('[data-act="lessMember"]').disabled=s.members.length<=2;
     },
-    public:publicStart, pubAgain:publicStart, pubEdit:()=>publicPage(0),
-    pubNext:()=>s.step===2?publicReport():publicPage(s.step+1),
+    public:()=>publicStart(),
+    audience:()=>publicStart('audience'),
+    toAudience:()=>returnTo('audience'),
+    pubAgain:()=>publicStart(s.who, s.fromParticipant),
+    pubEdit:()=>publicPage(0),
+    pubNext:()=>s.who && (s.step===2?publicReport():publicPage(s.step+1)),
     pubPrev:()=>publicPage(s.step-1),
     pubExample:()=>{
-      if ((s.memo || s.danger) && !confirm('用虚构示例替换本页已填内容？')) return;
-      s={who:'audience',claimType:'joint',stake:'money',permission:'unsure',
+      if ((s.memo || s.danger || s.exposure || s.claimType !== 'unsure') && !confirm('用虚构示例替换本页已填内容？')) return;
+      s={who:s.who || 'audience',fromParticipant:s.fromParticipant,claimType:'joint',stake:'money',permission:'unsure',
          basis:'conflict',scope:'same',danger:false,
          memo:'【虚构】账号说“两个人都同意为这门课背书”，另一位同期公开表示只同意拍照。'};
       publicPage(0);
     },
-    home: confirmClear,
-    clear: confirmClear,
+    home: () => returnTo('reset'),
+    clear: () => confirmClear(),
     reset: home,
     close: () => modal.close(),
     method,
@@ -971,12 +1029,13 @@
     newPlan,
     addPlan,
     copy: b => copy(b.dataset.text),
-    case: rolePage,
+    case: () => returnTo('reset'),
     own: () => caseStart('own'),
     other: () => caseStart('other'),
     limited: () => caseStart('limited'),
     pick: b => {
       const k = b.dataset.key;
+      s.changed = true;
       if (k==='matter' && s.matter!==b.dataset.val) {
         if (s.members.some(x=>x!=='unknown') && !confirm('更换主题会重置各人的选择。继续吗？')) return;
         s.matter=b.dataset.val;
@@ -990,30 +1049,32 @@
       b.closest('fieldset')
         .querySelectorAll('button')
         .forEach(c => c.setAttribute('aria-pressed', String(b === c)));
+      if (k === 'who') {
+        $('[data-act="pubNext"]').disabled = false;
+        $('.bar span').textContent = pub.fields.who[1][s.who] + ' · 1 / 3';
+      }
       if (k === 'claimType') {
         $('#publicExample').textContent = pub.examples[s.claimType];
         s.scope='unsure';
       }
       if (k === 'basis') $('#p-scope').hidden = !needScope();
-      if (k === 'topic')
-        $('#claim').textContent =
-          '例子 · ' + topics.find(t => t.id === s.topic).claim;
+      if (k === 'topic') $('#claim').textContent = exampleClaim();
     },
-    safety: () => {
-      s = { role: 'limited', topic: 'boundary', danger: true };
-      reportCase();
-    },
-    editCase: () => (s.source ? caseForm() : rolePage()),
+    safety: safetyGuide,
+    editCase: caseForm,
     caseDemo: () => {
-      if ((s.memo || s.danger) && !confirm('用虚构示例替换本页已填内容？'))
+      if ((s.changed || s.memo || s.danger || s.plan) && !confirm('用虚构示例替换本页已填内容？'))
         return;
+      const sparse = s.role === 'limited';
       s = {
         role: s.role,
         topic: 'promise',
-        source: 'seen',
-        pattern: 'mixed',
-        reply: 'explained',
-        memo: '【虚构】上次按时见面，这次临时取消。对方解释了原因，还没约下次。',
+        source: sparse ? 'told' : 'seen',
+        pattern: sparse ? 'unknown' : 'mixed',
+        reply: sparse ? 'unknown' : 'explained',
+        memo: sparse ? '【虚构】听说有人临时取消了见面，不清楚原来怎么约的。'
+          : s.role === 'other' ? '【虚构】我在场时，一次见面如约进行，另一次有人临时取消并解释原因。我不知道后来有没有改约。'
+          : '【虚构】上次按时见面，这次临时取消。对方解释了原因，还没约下次。',
         danger: false,
       };
       caseForm();
@@ -1033,7 +1094,8 @@
           roles[s.role] +
           '视角思考，现有线索为' +
           contextLabel[core.strength(s)] +
-          '。不要预设性别、人数、排他性、性接触、婚育、同住或公开身份。给出两种可能解释和各自缺少的证据，再提出一句中立的自问。不猜测动机，不诊断，不安排试探或对质。'
+          '。' + (s.role === 'own' ? '' : '不要假设我是当事人，不介入他人生活，只区分已知和未知。') +
+          '不要预设性别、人数、排他性、性接触、婚育、同住或公开身份。给出两种可能解释和各自缺少的证据，再提出一句中立的自问。不猜测动机，不诊断，不安排试探或对质。'
       ),
     solo: () => quizStart('solo'),
     pair: pairIntro,

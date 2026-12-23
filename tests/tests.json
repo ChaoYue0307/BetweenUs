@@ -4,54 +4,71 @@
     "description": "Check the sample report from the home page without entering any data.",
     "viewport": "mobile",
     "covers": [
-      "Home",
+      "Home roles, situations and code shortcuts",
       "Fictional sample report",
       "Purpose and limits",
       "Quick example to real review"
     ],
     "steps": [
-      "On the home page verify 亲密关系打假 and 不能测谎. Tap 看示例 · 说好见面却总爽约. Check the fictional example shows 哪些地方对不上 and 哪些还不能判断.",
-      "Tap 核对我的经历 and verify 我是当事人 is available. Return via 清空并退出 then 确认清空. Tap 查看示例报告 in the footer."
+      "On the home page verify 亲密关系打假 and 不能测谎. Check the five choices 我是亲密关系的当事人, 我是外界观察者, 我想核实秀恩爱的说法, 我们想一起核对约定 and 我只有少量线索. Verify that 我收到了观察码, 我收到了对照码 and 我担心安全 are accessible from this same page.",
+      "Tap 看示例 · 说好见面却总爽约. Check the fictional example shows 哪些地方对不上 and 哪些还不能判断.",
+      "Tap 核对我的经历 and verify 你想核对什么？ opens directly for the participant with an empty note. Return via the footer 清空并退出 then 确认清空. Tap 查看示例报告 in the footer."
     ],
     "expected": "一份虚构的回顾 appears with 常有回应 4, 值得聊聊 3, 线索有限 2 and 不作判断 1. The open 兑现承诺 section includes 两次改期后.",
     "sanity": true
   },
   {
-    "name": "Review sparse evidence and request a follow-up",
-    "description": "Keep all evidence unknown and explicitly request a cloud suggestion for a generic category.",
+    "name": "Review sparse evidence and compare public roles",
+    "description": "Keep all evidence unknown and explicitly request a cloud suggestion for a generic category. Compare advice for someone depicted in a post with advice for its author.",
     "viewport": "desktop",
     "covers": [
       "Limited evidence",
       "Unknown source",
-      "Optional AI follow-up"
+      "Optional AI follow-up",
+      "Public role selection",
+      "Withdrawal of permission",
+      "Review another post",
+      "POST /api/reflect using categories only"
     ],
     "steps": [
-      "Open the home page, click 核对一件事 and choose 我只有少量线索.",
+      "Open the home page and click 我只有少量线索.",
       "Keep 承诺与行动, 来源不清楚, 还不知道 and 没谈过或不清楚 selected. Leave the note blank and the safety box unchecked. Click 查看核对结果.",
-      "Verify 先分清印象和事实 and the three categories 线索很少、承诺与行动、证据不足 under 换个角度想.",
-      "Click 生成 AI 追问 once and wait up to 30 seconds for the final text in 换个角度想."
+      "Verify 先分清印象和事实 and the three categories 线索有限、承诺与行动、证据不足 under 换个角度想.",
+      "Click 生成 AI 追问 once and wait up to 30 seconds for the final text in 换个角度想.",
+      "Use the footer 清空并退出 and 确认清空 to return to the home page.",
+      "From the home page open 我想核实秀恩爱的说法. Check that no role is preselected. Choose the person depicted and tap 下一步.",
+      "Choose 有人反对或已撤回, tap 下一步 then 查看核对结果. Check that the person depicted can ask to stop using their image.",
+      "Choose 核对另一条. Confirm the person depicted remains selected, change the role to the publisher and tap 下一步. Select 有人反对或已撤回, tap 下一步 then 查看核对结果."
     ],
-    "expected": "The original report remains visible and the loading message is replaced by a Chinese follow-up about possible explanations or missing evidence. The generation button disappears and there is no retry error."
+    "expected": "The original report remains visible and the loading message is replaced by a Chinese follow-up about possible explanations or missing evidence. The generation button disappears and there is no retry error. The publisher is asked to stop the display and remove content outside the granted scope. No secondhand account is treated as proof of intent."
   },
   {
-    "name": "Switch from observer report to safety guidance",
-    "description": "Check uncertainty and sharing controls for a fictional secondhand account, then trigger the safety override.",
+    "name": "Check observer reports, code attribution and safety controls",
+    "description": "Check uncertainty and sharing controls for a fictional secondhand account, then trigger the safety override. Verify an outside observation remains attributed to its author and the pair invitation starts an independent response.",
     "viewport": "mobile",
     "covers": [
       "Observer report",
       "Hearsay",
       "Observation code",
       "Safety override",
-      "Public statement, evidence, audience impact, and consent"
+      "Public statement, evidence, audience impact, and consent",
+      "Observation code recipient",
+      "Independent pair invitation",
+      "Safety shortcut"
     ],
     "steps": [
-      "Open the home page, tap 核对一件事 and choose 我是旁观者.",
+      "Open the home page and tap 我是外界观察者. Verify that the observation form opens directly.",
       "Choose 尊重边界, 听别人说的, 反复出现落差 and 多次回避. Leave the note empty and safety unchecked. Tap 查看核对结果.",
       "Check for 未经独立核实. Expand 给当事人一份观察记录 and verify that a code starting with BU-O1- appears. Do not copy or send it.",
       "Tap 修改选项, tick 涉及威胁、强迫、报复或人身安全 and tap 查看核对结果 again.",
-      "Click 重新开始 and enter 晒出的恩爱可信吗？. Select 试试虚构示例, click 下一步 twice then 查看核对结果. Verify 这句公开说法值得澄清, the separate consent and impact sections and no AI button."
+      "Click 重新开始 and enter 我想核实秀恩爱的说法. Select 试试虚构示例, click 下一步 twice then 查看核对结果. Verify 这句公开说法值得澄清, the separate consent and impact sections and no AI button.",
+      "Use the footer 清空并退出 and 确认清空 to return to the home page.",
+      "On the home page tap 我收到了观察码. Enter the fictional code BU-O1-13110 and tap 查看这份观察.",
+      "Verify the report identifies the 观察者 and states 未经验证. The recipient is not described as the eyewitness. The report has no AI generation, edit or copy-code control.",
+      "Use the footer 清空并退出 and 确认清空. Tap 我收到了对照码, then choose to answer independently in the dialog. Check question 1 of 10 is shown before any other person's answers are disclosed.",
+      "Use the footer 清空并退出 and 确认清空. Tap 我担心安全."
     ],
-    "expected": "The second report shows 先考虑安全，暂停核对 and 优先做什么 with emergency guidance. It hides the observation code, AI follow-up, text download and 记录一次后续 controls. After restarting, the public example only flags a conflict in a specific endorsement; it never rates the relationship."
+    "expected": "The second report shows 先考虑安全，暂停核对 and 优先做什么 with emergency guidance. It hides the observation code, AI follow-up, text download and 记录一次后续 controls. After restarting, the public example only flags a conflict in a specific endorsement; it never rates the relationship. Safety guidance is available from the home page without disclosing details. It has no observation code, download or AI control."
   },
   {
     "name": "Compare ten answers using a second device code",
@@ -65,11 +82,11 @@
       "Per-person boundaries in shared plans"
     ],
     "steps": [
-      "Open the home page, click 约定对照 and choose 双人 · 在不同设备上.",
+      "Open the home page, click 我们想一起核对约定 and choose 双人 · 在不同设备上.",
       "On questions 1 through 9 select the first answer in the answer list and click 下一题 each time.",
       "On question 10 select the first answer and click 生成对照码. Check that 我的对照码 is BU-P1-0000000000.",
       "Enter BU-P1-1111111111 in 对方的对照码 and click 对照回答.",
-      "Verify 理解不同 10. Use 清空并退出 and 确认清空. Go to 约定对照 and 多人 · 梳理一项约定.",
+      "Verify 理解不同 10. Use 清空并退出 and 确认清空. Go to 我们想一起核对约定 and 多人 · 梳理一项约定.",
       "Choose 已同意 for the first two, 不同意或已撤回 for the third. Click 查看梳理."
     ],
     "expected": "我们各自记得什么？ shows 理解不同 10 and zero in the other three categories. The expanded 被理解 section compares 先复述自己的理解 with 请对方举个例子. After that, the shared review shows 有人不同意，先停下来 with no vote or export."
@@ -85,7 +102,7 @@
       "Clear input"
     ],
     "steps": [
-      "Open the home page, tap 对话梳理, leave the text empty and tap 在本页梳理. Verify 请先输入一段文字.",
+      "Open the home page, tap 我是亲密关系的当事人 and verify all five tools are present including the solo review 我的需要有回应吗？ and choose 这句话算承诺吗？. Leave the text empty and tap 在本页梳理. Verify 请先输入一段文字.",
       "Enter the fictional text 周六一起看房。 in 对话片段. Leave the checkbox unchecked, tap 在本页梳理 and verify 请先确认你有权使用这些片段.",
       "Tap 填入虚构示例. Verify the consent checkbox is now checked and tap 在本页梳理.",
       "Verify 整理出 6 条线索 and the tags 愿望, 感受, 具体约定, 行动记录, 边界 and 待确认. Scroll up and tap 清空片段."

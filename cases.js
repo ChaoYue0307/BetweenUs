@@ -84,14 +84,17 @@
 
   function safety(role) {
     const own = role !== 'other';
+    const partial = role === 'limited';
     return {
       heading: '先考虑安全，暂停核对',
       finding: '你标记了威胁、强迫或报复等风险。即使只有一次，也值得认真对待。',
       limit: '这里无法独立核实危险程度。寻求支持无需先证明对方的动机。',
-      next: own
+      next: partial
+        ? '如果你担心自己的安全，先考虑能否安全离开或联系可信任的人。如果你担心别人，请尊重当事人的选择，不要自行对质或公开材料。有即时危险时，联系当地紧急服务。'
+        : own
         ? '先考虑能否安全离开或联系可信任的人。不要为了核实而对质或冒险取证。有即时危险时，联系当地紧急服务。'
         : '不要自行对质、追踪或公开材料。支持当事人自主选择安全的求助方式。有即时危险时，联系当地紧急服务。',
-      ask: own
+      ask: partial ? '怎样做才能保护自己和相关人的安全与隐私？' : own
         ? '我现在安全吗？用哪种方式联系可信任的人最安全？'
         : '哪些做法能保护当事人的安全和隐私，避免增加风险？'
     };
@@ -107,7 +110,7 @@
         : ['这件事有兑现的迹象', '已有描述支持这项说法，范围仅限提到的情境。'];
     }
     if (boundary) {
-      return ['先看拒绝是否得到尊重', '你提到边界方面有落差。其他时候表现良好，也不能抵消某一次越界的影响。'];
+      return ['先看拒绝是否得到尊重', '这份记录提到边界方面有落差。其他时候表现良好，也不能抵消某一次越界的影响。'];
     }
     if (pattern === 'once') {
       return ['一次落差值得弄清', '目前有一次与期待不符的经历，尚不足以说明这是惯常做法。'];
@@ -130,9 +133,10 @@
     const item = cases.find(t => t.id === topic) || general;
     const own = role === 'own';
     const other = role === 'other';
+    const received = other && input.imported === true;
     const basis = {
-      both: '据你填写，相关的人都确认过这件事。',
-      seen: own ? '你亲身经历了相关情境。' : '你描述了亲眼看到的部分。',
+      both: received ? '据观察者记录，相关的人都确认过这件事。' : '据你填写，相关的人都确认过这件事。',
+      seen: received ? '以下是观察者称自己亲眼看到的部分。' : own ? '你亲身经历了相关情境。' : '你描述了亲眼看到的部分。',
       told: '目前依据的是转述，原话和前后情境可能有遗漏。'
     };
     const known = typeof source === 'string' && Object.hasOwn(basis, source);
@@ -153,18 +157,23 @@
       finding = basis[source] + observation + replies[response];
     }
 
-    const scope = own
+    const scope = received
+      ? '这是外界观察者提供的记录，来源和身份未经验证。接收这份记录不表示你认可其中的说法。'
+      : own
       ? '这里只整理你的记录，无法判断另一方的真实动机。'
       : other
-        ? '这里仅有你作为第三方提供的说法，未经独立核实。看不到的互动仍是未知。'
+        ? '这里只整理你作为第三方提供的说法，未经独立核实。看不到的互动仍是未知。'
         : '目前仅凭有限线索，无法推断整段关系，也无法独立核实当事人的想法。';
     const limit = scope + item.alternative;
     const signal = (item.id === 'boundary' || (known && !indirect))
       && kind !== 'kept' && (kind !== 'unknown' || response === 'avoid');
-    const next = (other ? '只整理已有且获准使用的信息，不必追问当事人。' : '') +
+    const next = (received ? '可以对照自己的经历，保留不同意见，也可以不回应。' :
+      other ? '只整理已有且获准使用的信息，不必追问当事人。' : '') +
       item.check + (signal ? item.signal : '');
     let ask = item.question;
-    if (other) {
+    if (received) {
+      ask = '哪些内容符合我自己的经历？哪些是观察者的理解，或是我还不确定的部分？';
+    } else if (other) {
       ask = reflect[item.id] || '哪些是我直接知道的，哪些是我替当事人作的推测？';
     } else if (!own) {
       ask = reflect[item.id] || '目前能说清哪一件事？哪些空白可以暂时保留，不急着补上？';
