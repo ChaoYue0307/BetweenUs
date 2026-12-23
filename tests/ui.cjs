@@ -77,6 +77,15 @@ async function download({p, click, assertText}) {
 
 async function solo(ui) {
   const {p, loc, act, click, assertText, home, answer, quiz, counts} = ui;
+  await assertText('.heading h1',/亲密关系打假/);
+  await assertText('.scope',/不能测谎/);
+  assert.equal(await loc('.menurow b').count(), 5);
+  assert.ok((await loc('.menurow b').allTextContents()).every(t => t.endsWith('？')));
+  await click('walkthrough');
+  await assertText('dialog', /哪些还不能判断/);
+  await click('startCheck','dialog');
+  await assertText('main h1', /角度/);
+  await home();
   await click('method');
   assert.equal(await loc('dialog .paper').count(), 4);
   await click('close', 'dialog');

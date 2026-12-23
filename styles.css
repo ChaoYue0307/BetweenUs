@@ -179,28 +179,44 @@ nav {
   min-width: 0;
 }
 .heading h1 {
-  font-size: 5.55cqw;
+  font-size: 6.45cqw;
   line-height: 1.32;
   white-space: nowrap;
-  letter-spacing: 0.01em;
+  letter-spacing: .026em;
   font-weight: 900;
-}
-.heading h1 span {
-  margin-left: -0.4em;
-  letter-spacing: -0.09em;
 }
 .heading h1 i {
   color: var(--red);
   font-style: normal;
-  letter-spacing: 0.014em;
+  margin-left: .055em;
 }
 .heading p {
-  font-size: clamp(15px, 2.02cqw, 26px);
-  letter-spacing: 0.03em;
-  margin-top: 1.45cqw;
+  font-size: clamp(16px, 2.28cqw, 29px);
+  line-height: 1.52;
+  color: var(--ink);
+  margin-top: 1.14cqw;
+  letter-spacing: .018em;
 }
+.heading .scope {
+  font-size: clamp(14px, 1.56cqw, 20px);
+  margin-top: .52cqw;
+  color: var(--dim);
+}
+.demoLink {
+  margin-top: .65cqw;
+  font-size: clamp(14px, 1.46cqw, 19px);
+  color: #963a21;
+  font-weight: 500;
+  gap: .32em;
+  text-decoration: underline;
+  text-decoration-color: #d9ac94;
+  text-underline-offset: .32em;
+}
+.demoLink:hover { text-decoration-color: currentColor }
+.demoLink .icon { width: 1.12em; height: 1.12em }
+dialog .exampleLabel { color: var(--red); font-size: 14px; margin: 0 0 14px }
 .menu {
-  margin-top: 2.2cqw;
+  margin-top: .85cqw;
   width: 97.5%;
 }
 .menurow {
@@ -743,7 +759,7 @@ dialog .part p {
     font-size: 1.83cqw;
   }
   .heading h1 {
-    font-size: 5.9cqw;
+    font-size: 6.85cqw;
   }
   .arch {
     max-height: 66cqw;
@@ -800,21 +816,31 @@ dialog .part p {
   }
   .heading {
     min-height: 38cqw;
-    padding-top: 3cqw;
+    width: 69cqw;
+    padding-top: .6cqw;
   }
   .heading h1 {
-    font-size: 7.85cqw;
-    line-height: 1.42;
-    letter-spacing: -0.02em;
+    font-size: 9.5cqw;
+    line-height: 1.37;
+    letter-spacing: .01em;
   }
   .heading p {
-    font-size: clamp(12px, 3.62cqw, 17px);
-    margin-top: 3cqw;
+    font-size: 4.48cqw;
+    margin-top: 1.65cqw;
     letter-spacing: 0;
+  }
+  .heading .scope {
+    font-size: 3.74cqw;
+    margin-top: .98cqw;
+  }
+  .demoLink {
+    font-size: clamp(12px, 3.8cqw, 17px);
+    margin-top: .7cqw;
+    min-height: max(36px, 10cqw);
   }
   .menu {
     width: 100%;
-    margin-top: 5cqw;
+    margin-top: 3cqw;
   }
   .menurow,
   .home .menurow {
@@ -831,7 +857,7 @@ dialog .part p {
   }
   .rowtext b,
   .home .rowtext b {
-    font-size: clamp(19px, 5.72cqw, 24px);
+    font-size: clamp(17px, 5.42cqw, 24px);
   }
   .rowtext small,
   .home .rowtext small {
@@ -935,8 +961,8 @@ dialog .part p {
     gap: 11px;
     font-size: 13px;
   }
-  .heading p {
-    font-size: 3.5cqw;
+  .heading .scope {
+    font-size: 3.85cqw;
   }
   .home .rowtext small {
     font-size: 3.72cqw;

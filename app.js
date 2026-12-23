@@ -50,11 +50,11 @@
   const parts = (title, text) =>
     `<section class="part"><h3>${title}</h3><p>${text}</p></section>`;
   const tools = [
-    ['case', 'focus', '核对一件事', '自己经历、旁人转述，线索少也能开始'],
-    ['public', 'public', '公开展示与信任', '从分享幸福片段，到用亲密关系背书'],
-    ['solo', 'one', '单人回顾', '从 10 个日常片段，看见自己的需要'],
-    ['pair', 'pair', '约定对照', '双人分别回忆，或梳理多人的意愿'],
-    ['notes', 'text', '对话梳理', '从一段对话中，找出值得确认的原话'],
+    ['case', 'focus', '答应的事，兑现了吗？', '核对一件事，亲历或转述都能开始'],
+    ['public', 'public', '晒出的恩爱可信吗？', '看公开说法有何依据、谁同意展示'],
+    ['solo', 'one', '我的需要有回应吗？', '单人回顾，用 10 个问题看日常相处'],
+    ['pair', 'pair', '我们说好的是同一件事吗？', '约定对照，比较两份回答或梳理多人意愿'],
+    ['notes', 'text', '这句话算承诺吗？', '对话梳理，从原话区分愿望、约定和行动'],
   ];
   const menu = (id, icon, label, sub) =>
     btn(
@@ -104,7 +104,7 @@
   const method = () =>
     popup(
       '方法与依据',
-      '<p>亲密感、约定和行为是三件可以分别讨论的事。「之间」帮助你梳理经历，不能鉴定一个人是否爱你、说谎或患有心理疾病。</p>' +
+      '<p>「亲密关系打假」从一句具体的话开始。它可能是愿望、约定，也可能是对外的宣传。「之间」根据你提供的线索，帮你看哪些说法有行动支持、哪些相互矛盾、哪些仍然未知。它无法独立查证事实、测谎或判定爱意。</p>' +
         parts(
           '由你定义这段关系',
           '不必说明性别、性取向或关系类型。是否排他、有性接触、同住、结婚、生育或对外公开，都不决定关系的真诚程度。留意每个人是否能自由表达、拒绝和改变决定。'
@@ -189,13 +189,26 @@
       'home',
       `<section class="cover">
       <div class="copy"><div class="heading">
-        <h1>我们说的<span>「我们」，</span><br><i>是同一回事吗？</i></h1>
-        <p>从真实经历出发，分清感受、约定和行动。</p></div>
+        <h1>亲密关系<i>打假</i></h1>
+        <p>把说过的话和做过的事对一对。</p>
+        <p class="scope">根据你的线索找出矛盾，不能测谎。</p>
+        ${btn('walkthrough','看示例 · 说好见面却总爽约'+ico('out'),'demoLink')}
+        </div>
         <div class="menu">${tools.map(t => menu(...t)).join('')}</div>
       </div>
       <img class="arch" src="./public/resources/lake.webp" alt="夕阳映在湖面上，几圈水纹在远山前交叠" width="1122" height="1402">
     </section>`
     );
+  }
+  function walkthrough() {
+    popup('说好见面，却总是爽约',
+      '<p class="exampleLabel">虚构示例 · 承诺与行动</p>' +
+      '<blockquote>“以后每周六一起吃晚饭，我来订位。”</blockquote>' +
+      parts('实际发生了什么', '我们都同意了。过去四个周六，只有一次如约见面。另三次对方都在当天取消，说工作忙，之后没有另约时间。') +
+      parts('哪些地方对不上', '约定是每周见面，实际只见了一次。解释了取消的原因，原来的约定仍然没有落实。') +
+      parts('哪些还不能判断', '这段经历能说明约定多次落空。仅凭这些信息，无法确认对方是否说谎，或是否在乎这段关系。') +
+      parts('下一步可以问', '“每周六见面对你来说还现实吗？如果临时有事，我们能不能当天就约好下一次？”') +
+      row(action('startCheck','核对我的经历'),btn('close','返回首页','outline')));
   }
   const confirmClear = () => {
     if (current === 'home' || s.demo) return home();
@@ -917,6 +930,8 @@
 
 
   const actions = {
+    walkthrough,
+    startCheck: () => { modal.close(); rolePage(); },
     groupStart, groupForm, groupResult,
     moreMember: () => {
       const i=s.members.push('unknown')-1;

@@ -5,10 +5,13 @@
     "viewport": "mobile",
     "covers": [
       "Home",
-      "Fictional sample report"
+      "Fictional sample report",
+      "Purpose and limits",
+      "Quick example to real review"
     ],
     "steps": [
-      "Open the home page and tap 查看示例报告 in the footer."
+      "On the home page verify 亲密关系打假 and 不能测谎. Tap 看示例 · 说好见面却总爽约. Check the fictional example shows 哪些地方对不上 and 哪些还不能判断.",
+      "Tap 核对我的经历 and verify 我是当事人 is available. Return via 清空并退出 then 确认清空. Tap 查看示例报告 in the footer."
     ],
     "expected": "一份虚构的回顾 appears with 常有回应 4, 值得聊聊 3, 线索有限 2 and 不作判断 1. The open 兑现承诺 section includes 两次改期后.",
     "sanity": true
@@ -46,7 +49,7 @@
       "Choose 尊重边界, 听别人说的, 反复出现落差 and 多次回避. Leave the note empty and safety unchecked. Tap 查看核对结果.",
       "Check for 未经独立核实. Expand 给当事人一份观察记录 and verify that a code starting with BU-O1- appears. Do not copy or send it.",
       "Tap 修改选项, tick 涉及威胁、强迫、报复或人身安全 and tap 查看核对结果 again.",
-      "Click 重新开始 and enter 公开展示与信任. Select 试试虚构示例, click 下一步 twice then 查看核对结果. Verify 这句公开说法值得澄清, the separate consent and impact sections and no AI button."
+      "Click 重新开始 and enter 晒出的恩爱可信吗？. Select 试试虚构示例, click 下一步 twice then 查看核对结果. Verify 这句公开说法值得澄清, the separate consent and impact sections and no AI button."
     ],
     "expected": "The second report shows 先考虑安全，暂停核对 and 优先做什么 with emergency guidance. It hides the observation code, AI follow-up, text download and 记录一次后续 controls. After restarting, the public example only flags a conflict in a specific endorsement; it never rates the relationship."
   },
