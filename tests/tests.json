@@ -1,0 +1,89 @@
+[
+  {
+    "name": "Open the fictional report",
+    "description": "Check the sample report from the home page without entering any data.",
+    "viewport": "mobile",
+    "covers": [
+      "Home",
+      "Fictional sample report"
+    ],
+    "steps": [
+      "Open the home page and tap 查看示例报告 in the footer."
+    ],
+    "expected": "一份虚构的回顾 appears with 常有回应 4, 值得聊聊 3, 线索有限 2 and 不作判断 1. The open 兑现承诺 section includes 两次改期后.",
+    "sanity": true
+  },
+  {
+    "name": "Review sparse evidence and request a follow-up",
+    "description": "Keep all evidence unknown and explicitly request a cloud suggestion for a generic category.",
+    "viewport": "desktop",
+    "covers": [
+      "Limited evidence",
+      "Unknown source",
+      "Optional AI follow-up"
+    ],
+    "steps": [
+      "Open the home page, click 核对一件事 and choose 我只有少量线索.",
+      "Keep 承诺与行动, 来源不清楚, 还不知道 and 没谈过或不清楚 selected. Leave the note blank and the safety box unchecked. Click 查看核对结果.",
+      "Verify 先分清印象和事实 and the three categories 线索很少、承诺与行动、证据不足 under 换个角度想.",
+      "Click 生成 AI 追问 once and wait up to 30 seconds for the final text in 换个角度想."
+    ],
+    "expected": "The original report remains visible and the loading message is replaced by a Chinese follow-up about possible explanations or missing evidence. The generation button disappears and there is no retry error."
+  },
+  {
+    "name": "Switch from observer report to safety guidance",
+    "description": "Check uncertainty and sharing controls for a fictional secondhand account, then trigger the safety override.",
+    "viewport": "mobile",
+    "covers": [
+      "Observer report",
+      "Hearsay",
+      "Observation code",
+      "Safety override",
+      "Public statement, evidence, audience impact, and consent"
+    ],
+    "steps": [
+      "Open the home page, tap 核对一件事 and choose 我是旁观者.",
+      "Choose 尊重边界, 听别人说的, 反复出现落差 and 多次回避. Leave the note empty and safety unchecked. Tap 查看核对结果.",
+      "Check for 未经独立核实. Expand 给当事人一份观察记录 and verify that a code starting with BU-O1- appears. Do not copy or send it.",
+      "Tap 修改选项, tick 涉及威胁、强迫、报复或人身安全 and tap 查看核对结果 again.",
+      "Click 重新开始 and enter 公开展示与信任. Select 试试虚构示例, click 下一步 twice then 查看核对结果. Verify 这句公开说法值得澄清, the separate consent and impact sections and no AI button."
+    ],
+    "expected": "The second report shows 先考虑安全，暂停核对 and 优先做什么 with emergency guidance. It hides the observation code, AI follow-up, text download and 记录一次后续 controls. After restarting, the public example only flags a conflict in a specific endorsement; it never rates the relationship."
+  },
+  {
+    "name": "Compare ten answers using a second device code",
+    "description": "Compare two fictional sets of answers locally without using the clipboard or sending a code.",
+    "viewport": "desktop",
+    "covers": [
+      "Different devices",
+      "Ten agreement questions",
+      "Pair code",
+      "Comparison"
+    ],
+    "steps": [
+      "Open the home page, click 双人对照 and choose 在不同设备上.",
+      "On questions 1 through 9 select the first answer in the answer list and click 下一题 each time.",
+      "On question 10 select the first answer and click 生成对照码. Check that 我的对照码 is BU-P1-0000000000.",
+      "Enter BU-P1-1111111111 in 对方的对照码 and click 对照回答."
+    ],
+    "expected": "我们各自记得什么？ shows 理解不同 10 and zero in the other three categories. The expanded 被理解 section compares 先复述自己的理解 with 请对方举个例子."
+  },
+  {
+    "name": "Validate consent, sort a sample and clear it",
+    "description": "Check empty input, missing consent and cleanup using fictional dialogue only.",
+    "viewport": "mobile",
+    "covers": [
+      "Dialogue validation",
+      "Consent",
+      "Local extraction",
+      "Clear input"
+    ],
+    "steps": [
+      "Open the home page, tap 对话梳理, leave the text empty and tap 在本页梳理. Verify 请先输入一段文字.",
+      "Enter the fictional text 周六一起看房。 in 对话片段. Leave the checkbox unchecked, tap 在本页梳理 and verify 请先确认你有权使用这些片段.",
+      "Tap 填入虚构示例. Verify the consent checkbox is now checked and tap 在本页梳理.",
+      "Verify 整理出 6 条线索 and the tags 愿望, 感受, 具体约定, 行动记录, 边界 and 待确认. Scroll up and tap 清空片段."
+    ],
+    "expected": "The textarea is empty, the counter reads 0 / 10000, consent is unchecked and the prior results, errors and download control are gone."
+  }
+]
